@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Secret Mission Draw · Free party game</title>
+<meta name="description" content="Tap to draw a secret mission for your Christmas dinner or New Year's Eve party. 10 free missions per deck, no app, no sign-up.">
+<meta property="og:title" content="Secret Mission Draw · Free party game">
+<meta property="og:description" content="Tap, read it secretly, pull it off before anyone notices. 10 free missions per deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#4b2e22;--sub:#6f5b50;--paper:#f6f1ea;--card:#fffdf9;--line:#e4d9cc;--wood:#b9793f;--deep:#2f4a3f;--red:#a0402a;--cream:#fff8ee}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:"Gowun Dodum",sans-serif;display:flex;flex-direction:column;align-items:center;padding:22px 16px calc(28px + env(safe-area-inset-bottom));min-height:100%}
+h1{font-family:"Jua",sans-serif;font-weight:400;font-size:30px;line-height:1.15;text-align:center}
+h1 em{font-style:normal;color:var(--red)}
+.lead{color:var(--sub);text-align:center;font-size:15px;margin:8px 0 18px;max-width:330px;line-height:1.5}
+.tabs{display:flex;gap:6px;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:18px}
+.tabs button{font-family:"Jua",sans-serif;font-size:15px;color:var(--sub);background:none;border:0;border-radius:999px;padding:8px 12px;cursor:pointer}
+.tabs button.on{background:var(--deep);color:var(--cream)}
+.stage{width:100%;max-width:360px;perspective:1100px}
+.card{position:relative;width:100%;aspect-ratio:3/4;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;box-shadow:0 14px 30px -18px rgba(75,46,34,.55)}
+.back{background:var(--deep);color:var(--cream);border:6px solid var(--card)}
+.back .seal{width:92px;height:92px;border-radius:50%;border:2px dashed rgba(255,248,238,.55);display:flex;align-items:center;justify-content:center;font-family:"Jua",sans-serif;font-size:40px;margin-bottom:18px}
+.back b{font-family:"Jua",sans-serif;font-weight:400;font-size:26px}
+.back small{opacity:.8;margin-top:8px;font-size:14px}
+.front{background:var(--card);border:1px solid var(--line);transform:rotateY(180deg)}
+.front .tag{font-family:"Jua",sans-serif;color:var(--wood);font-size:15px;letter-spacing:.06em;margin-bottom:16px}
+.front p{font-family:"Jua",sans-serif;font-size:26px;line-height:1.35}
+.front .hint{font-family:"Gowun Dodum",sans-serif;color:var(--sub);font-size:13px;margin-top:22px}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:360px;margin:16px 0 10px;color:var(--sub);font-size:14px}
+.dots{display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.used{background:var(--wood)}
+.btn{display:block;width:100%;max-width:360px;font-family:"Jua",sans-serif;font-size:21px;border:0;border-radius:16px;padding:16px;cursor:pointer;text-align:center;text-decoration:none}
+.draw{background:var(--red);color:var(--cream)}
+.print{background:var(--cream);color:var(--ink);border:1.5px solid var(--ink);margin-top:10px;font-size:18px}
+.print span{display:block;font-family:"Gowun Dodum",sans-serif;font-size:13px;color:var(--sub);margin-top:3px}
+.end{display:none;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center;width:100%;max-width:360px;aspect-ratio:3/4;flex-direction:column;justify-content:center}
+.end h2{font-family:"Jua",sans-serif;font-weight:400;font-size:26px;margin-bottom:10px}
+.end p{color:var(--sub);line-height:1.55;font-size:15px}
+.how{max-width:360px;margin-top:22px;font-size:14px;color:var(--sub);line-height:1.6}
+.how b{font-family:"Jua",sans-serif;font-weight:400;color:var(--ink);font-size:16px}
+footer{margin-top:22px;font-size:12px;color:var(--sub)}
+footer a{color:var(--sub)}
+</style>
+</head>
+<body>
+<h1>Secret Mission <em>Draw</em></h1>
+<p class="lead">Tap to draw. Read it secretly. Pull it off before anyone notices.</p>
+
+<div class="tabs" role="tablist">
+  <button data-deck="xmas" class="on">Christmas</button>
+  <button data-deck="nyef">New Year</button>
+  <button data-deck="nyea">NYE · Adults</button>
+</div>
+
+<div class="stage" id="stage">
+  <div class="card" id="card" aria-live="polite">
+    <div class="face back"><div class="seal">?</div><b>Tap to draw</b><small id="backSub">a secret mission</small></div>
+    <div class="face front"><div class="tag" id="tag">MISSION 1</div><p id="text"></p><div class="hint">Keep it secret · tap for the next one</div></div>
+  </div>
+  <div class="end" id="end">
+    <h2>That's all 10 free missions!</h2>
+    <p id="endText">The printable deck has 120 cards, ready to cut and play at the table.</p>
+  </div>
+</div>
+
+<div class="row"><span id="count">10 free missions</span><span class="dots" id="dots"></span></div>
+<button class="btn draw" id="drawBtn">Draw a mission</button>
+<a class="btn print" id="printBtn" target="_blank" rel="noopener">Printable 120-card deck<span id="printSub">Print, cut, play · instant download</span></a>
+
+<div class="how">
+  <b>How to play</b><br>
+  Everyone draws one mission on their own phone and keeps it secret. Do it during dinner or the countdown without getting caught. Spot someone mid-mission? Call it out and they draw a new one.
+</div>
+<footer>Made by <a href="https://github.com/vivaminima" target="_blank" rel="noopener">Vivaminima</a></footer>
+
+<script>
+// Print links: put the New Year deck link here when it goes live (empty = Christmas deck link is shown).
+const LINKS = {
+  xmas: "https://www.etsy.com/listing/4644747017",
+  nye:  "https://www.etsy.com/listing/4646263769"
+};
+const DECKS = {
+  xmas: {name:"Christmas", sub:"for Christmas dinner", link:"xmas", cards:["Get three people to say the word \"snow\" without you saying it first.","Make someone pass you the salt using only a wink.","Get a grown-up to hum a Christmas song out loud.","Get someone to say \"Ho ho ho\" when it is not a joke.","Ask for a refill from three different people.","Get someone to tell a funny Christmas memory.","Say \"Santa was here\" and get someone to answer \"really?\"","Get a person across the table to copy your sip of water.","Give someone a compliment and make them smile.","Get someone to pull a party popper with you, as if by chance."]},
+  nyef: {name:"New Year", sub:"for New Year's Eve", link:"nye", cards:["Get three people to say \"midnight\" without you saying it first.","Find out someone's New Year's resolution without asking for it.","Make someone check the time twice in one minute.","Get a grown-up to hum \"Auld Lang Syne.\"","Get someone to say \"Happy New Year\" before midnight.","Start a countdown from ten and get two people to join in.","Get someone to say out loud what year it is.","Clink glasses with five different people.","Make someone yawn by yawning first.","Get someone to tell you the best day of their year."]},
+  nyea: {name:"NYE · Adults", sub:"for the grown-up party", link:"nye", cards:["Get someone to admit a resolution they dropped by February.","Get someone to say \"new year, new me\" and mean it.","Mention \"my gym membership\" and get a knowing laugh.","Get two people to argue gently about the best song of the year.","Get someone to show you their most-used emoji.","Get someone to rate this year out of ten.","Get someone to say \"I'm not staying up next year.\"","Get someone to top up your glass without asking.","Get someone to tell the story of their worst New Year's Eve.","Get three people to say the word \"bubbly.\""]}
+};
+const $ = id => document.getElementById(id);
+let deck = "xmas", order = [], pos = 0, showing = false;
+
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function setDeck(k){
+  deck = k; order = shuffle(DECKS[k].cards.length); pos = 0; showing = false;
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.deck===k));
+  $("card").classList.remove("flip"); $("card").style.display=""; $("end").style.display="none";
+  $("backSub").textContent = "a secret mission " + DECKS[k].sub;
+  $("drawBtn").style.display=""; $("drawBtn").textContent="Draw a mission";
+  const link = LINKS[DECKS[k].link] || LINKS.xmas;
+  const isNyeLive = DECKS[k].link==="nye" && LINKS.nye;
+  $("printBtn").href = link;
+  $("printBtn").firstChild.textContent = (DECKS[k].link==="nye" && !isNyeLive) ? "Printable Christmas deck · 120 cards" : "Printable 120-card deck";
+  render();
+}
+function render(){
+  const n = DECKS[deck].cards.length, left = n - pos;
+  $("count").textContent = left + " of " + n + " free missions left";
+  $("dots").innerHTML = Array.from({length:n},(_,i)=>`<i class="${i<pos?'used':''}"></i>`).join("");
+}
+let busy = false;
+function draw(){
+  if(busy) return; busy = true; setTimeout(()=>busy=false, 600);
+  const d = DECKS[deck];
+  if(pos >= d.cards.length){ finish(); return; }
+  const show = () => {
+    $("text").textContent = d.cards[order[pos]];
+    $("tag").textContent = d.name.toUpperCase() + " · MISSION " + (pos+1);
+    pos++; render(); $("card").classList.add("flip"); showing = true;
+    $("drawBtn").textContent = pos >= d.cards.length ? "See the full deck" : "Next mission";
+  };
+  if(showing){ $("card").classList.remove("flip"); setTimeout(show, 320); } else show();
+}
+function finish(){
+  $("card").style.display="none"; $("end").style.display="flex"; $("drawBtn").style.display="none";
+  $("count").textContent = "All free missions drawn";
+}
+$("card").addEventListener("click", draw);
+$("drawBtn").addEventListener("click", draw);
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>setDeck(b.dataset.deck)));
+setDeck("xmas");
+</script>
+</body>
+</html>
