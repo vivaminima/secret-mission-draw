@@ -133,7 +133,8 @@ function finish(){
 $("card").addEventListener("click", draw);
 $("drawBtn").addEventListener("click", draw);
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>setDeck(b.dataset.deck)));
-setDeck("xmas");
+// 12-25 엔(AP 1225-0255 ①): 성탄이 지나면 새해 덱을 먼저 연다 → 아래 인쇄 단추가 NYE Etsy(4646263769)로 감
+(function(){const d=new Date(), m=d.getMonth()+1, day=d.getDate(); setDeck((m===11 || (m===12 && day<=25)) ? "xmas" : "nyef");})();
 </script>
 </body>
 </html>
